@@ -1,0 +1,63 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+group = 'expo.modules.domainblocker'
+version = '1.0.0'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Nạp tiện ích chuẩn của Expo Modules.
+// `ExpoModulesCorePlugin.gradle` cung cấp: applyKotlinExpoModulesCorePlugin,
+// useCoreDependencies, useExpoPublishing. Không có nó thì module sẽ không được
+// autolinking nhận diện và JS sẽ báo "Cannot find native module 'DomainBlocker'".
+// ─────────────────────────────────────────────────────────────────────────────
+def expoModulesCorePlugin = new File(
+    project(":expo-modules-core").projectDir.absolutePath,
+    "ExpoModulesCorePlugin.gradle"
+)
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useExpoPublishing()
+
+// Dùng phiên bản SDK do app quản lý (expo-build-properties trong app.config.ts).
+// Nhờ vậy module không tự áp một compileSdk khác và gây lệch với app.
+buildscript {
+  ext.safeExtGet = { prop, fallback ->
+    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+  }
+}
+
+android {
+  namespace "expo.modules.domainblocker"
+
+  compileSdkVersion safeExtGet("compileSdkVersion", 36)
+
+  defaultConfig {
+    // VpnService + foreground service type `specialUse` cần API 34 để biên dịch.
+    // minSdk 26 vì app dùng foreground service không điều kiện (bắt buộc từ API 26).
+    minSdkVersion safeExtGet("minSdkVersion", 26)
+    targetSdkVersion safeExtGet("targetSdkVersion", 36)
+    versionCode 1
+    versionName "1.0.0"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlinOptions {
+    jvmTarget = "17"
+  }
+
+  lintOptions {
+    // Module không có resource/layout nên lint hay báo lỗi không liên quan.
+    abortOnError false
+  }
+}
+
+dependencies {
+  // NotificationCompat + ContextCompat. Đã có gián tiếp qua expo-modules-core,
+  // nhưng khai báo tường minh để không phụ thuộc vào chi tiết nội bộ của Expo.
+  implementation "androidx.core:core-ktx:1.13.1"
+}

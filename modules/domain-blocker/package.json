@@ -1,0 +1,13 @@
+{
+  "name": "domain-blocker",
+  "version": "1.0.0",
+  "description": "Expo local module: VPN-based domain blocker (Android VpnService / iOS Network Extension)",
+  "main": "src/index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*",
+    "expo-modules-core": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

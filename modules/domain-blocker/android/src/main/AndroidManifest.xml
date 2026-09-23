@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AndroidManifest.xml của module domain-blocker — CỐ Ý ĐỂ TRỐNG PHẦN <application>.
+
+  ═══════════════════════════════════════════════════════════════════════════
+  VÌ SAO KHÔNG KHAI BÁO SERVICE Ở ĐÂY
+  ═══════════════════════════════════════════════════════════════════════════
+  Config plugin `plugins/withVpnConfig.ts` khai báo service và receiver vào manifest
+  của ỨNG DỤNG. Nếu khai báo ở cả hai nơi, manifest merger sẽ gộp hai phần tử cùng
+  tên — chạy được nhưng tạo ra hai nguồn sự thật, và chỉ cần một bên đổi thuộc tính
+  là build lỗi với thông báo khó hiểu.
+
+  Lý do sâu hơn: `<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE">`
+  BẮT BUỘC phải là phần tử CON của `<service>`. Config plugin chạy TRƯỚC manifest merger,
+  nên ở thời điểm đó service từ file này chưa tồn tại trong manifest của app — plugin
+  không thể thêm property vào một node chưa có. Vì vậy toàn bộ khai báo service
+  được đặt trong plugin để mọi thứ nằm ở một chỗ.
+
+  Xem giải thích đầy đủ ở đầu `plugins/withVpnConfig.ts`.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

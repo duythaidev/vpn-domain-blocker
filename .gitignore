@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+modules/domain-blocker/android/build
+
+# Kotlin parity harness.
+# Script `tools/kotlin-parity/run.sh` KHÔNG còn ghi vào đây — nó dùng `mktemp -d`
+# để mỗi lần chạy có thư mục build mới (tránh stale class, và tránh `rm -rf` trong
+# repo vốn bị một số môi trường chặn). Dòng dưới chỉ để dọn thư mục cũ còn sót lại.
+tools/kotlin-parity/.build/
