@@ -6,6 +6,16 @@ App mobile (Android trước, iOS sau) để **tự quản lý danh sách domain
 Không có server. Không có tài khoản. Không thu thập dữ liệu. Toàn bộ danh sách chặn
 và cấu hình nằm trên thiết bị.
 
+## Giao diện
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="260" alt="Màn Chặn" />
+  <img src="docs/screenshots/activity.png" width="260" alt="Màn Hoạt động" />
+</p>
+
+Màn Chặn bên trái, màn Hoạt động bên phải. Ảnh được dựng từ bản demo HTML tự chứa,
+cùng bố cục và màu sắc với ứng dụng.
+
 ---
 
 ## 1. App làm gì — và làm bằng cách nào
@@ -101,15 +111,23 @@ domain-blocker/
 ├── app/                          # expo-router: màn hình
 │   ├── _layout.tsx               #   root layout, providers
 │   └── (tabs)/
-│       ├── index.tsx             #   danh sách domain + nút bật/tắt VPN
+│       ├── index.tsx             #   màn Chặn, danh sách domain
+│       ├── activity.tsx          #   màn Hoạt động, lịch sử chặn
 │       ├── settings.tsx          #   DNS, chế độ chặn, tuỳ chọn hệ thống
 │       └── diagnostics.tsx       #   trạng thái native, đối chiếu ruleCount
 │
 ├── components/                   # UI tái sử dụng
 │   ├── AddDomainForm.tsx         #   RHF + Zod + lazyZodResolver
 │   ├── DomainListItem.tsx
-│   ├── VpnToggleButton.tsx
+│   ├── HeroHeader.tsx
+│   ├── ProtectionCard.tsx
+│   ├── QuickActions.tsx
+│   ├── ActivityFeed.tsx
+│   ├── FeedRow.tsx
+│   ├── MenuSheet.tsx
 │   └── ui/                       #   Button, Card, Badge, Input, FormInput, SwitchRow
+│                                 #   ElevationStack, PagePeelSheet, IconTile3D, Orb
+│                                 #   GlassCard, FloatingTabBar, StatTile
 │
 ├── stores/                       # Zustand
 │   ├── useDomainStore.ts         #   danh sách chặn + trần MAX_DOMAINS
@@ -118,6 +136,7 @@ domain-blocker/
 │
 ├── lib/                          # logic thuần, không phụ thuộc React
 │   ├── config.ts                 #   đọc Constants.expoConfig.extra
+│   ├── design/tokens.ts          #   màu, kích thước, chuyển động
 │   ├── domain/
 │   │   ├── normalize.ts          #   NGUỒN SỰ THẬT của chuẩn hoá domain
 │   │   ├── matcher.ts            #   thuật toán so khớp
@@ -170,7 +189,8 @@ domain-blocker/
 │   └── run.sh                    #   biên dịch + chạy trên JVM, KHÔNG cần Android SDK
 │
 ├── __tests__/logic/              # 13 suite, 267 test
-└── docs/                         # xem mục 7
+└── docs/
+    └── screenshots/              #   ảnh demo Chặn và Hoạt động
 ```
 
 ---
