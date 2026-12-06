@@ -1,10 +1,21 @@
-# Domain Blocker
+# TIDE Domain Blocker
 
-App mobile (Android trước, iOS sau) để **tự quản lý danh sách domain bị chặn** và
-**chặn ở tầng DNS bằng một VPN cục bộ**.
+App mobile chặn tên miền bằng DNS ngay trên điện thoại. Bạn tự quản lý danh sách
+tên miền, còn app lo phần còn lại. Không server, không tài khoản, không dữ liệu gửi đi.
 
-Không có server. Không có tài khoản. Không thu thập dữ liệu. Toàn bộ danh sách chặn
-và cấu hình nằm trên thiết bị.
+## Giới thiệu sản phẩm
+
+TIDE tạo một VPN cục bộ chỉ để lọc truy vấn DNS. Khi một tên miền nằm trong danh sách,
+app trả về địa chỉ chặn. Khi không nằm trong danh sách, truy vấn được chuyển tiếp tới
+DNS server bạn chọn. Mọi lưu lượng khác vẫn đi thẳng, app không đọc nội dung bạn truy cập.
+
+### Điểm nổi bật
+
+- Chặn theo tên miền hoặc mẫu `*.example.com`, do bạn thêm và xoá bất kỳ lúc nào.
+- Lọc DNS cục bộ, không cần root, không qua máy chủ trung gian.
+- Chỉ một tuyến DNS đi qua app. Web, video và ứng dụng khác không bị ảnh hưởng.
+- Xem số liệu và lịch sử chặn theo từng cửa sổ thời gian.
+- Ưu tiên Android, iOS đang hoàn thiện.
 
 ## Giao diện
 
@@ -13,12 +24,12 @@ và cấu hình nằm trên thiết bị.
   <img src="docs/screenshots/activity.png" width="260" alt="Màn Hoạt động" />
 </p>
 
-Màn Chặn bên trái, màn Hoạt động bên phải. Ảnh được dựng từ bản demo HTML tự chứa,
-cùng bố cục và màu sắc với ứng dụng.
+**Trái:** màn Chặn, nơi bật tắt bảo vệ và quản lý tên miền.  
+**Phải:** màn Hoạt động, nơi xem số liệu và lịch sử chặn.
 
 ---
 
-## 1. App làm gì — và làm bằng cách nào
+## 1. App làm gì và làm bằng cách nào
 
 ```
 Trình duyệt hỏi: "facebook.com là gì?"
@@ -34,10 +45,10 @@ Trình duyệt hỏi: "facebook.com là gì?"
 └──────────────────────────────────────────────┘
 ```
 
-**Điểm mấu chốt về mặt kỹ thuật — split tunnel:** app **không** định tuyến toàn bộ
+**Điểm mấu chốt về kỹ thuật: split tunnel.** App **không** định tuyến toàn bộ
 lưu lượng mạng. Nó chỉ thêm **một tuyến `/32` duy nhất** trỏ tới địa chỉ DNS cục bộ
 `10.111.222.2`. Mọi lưu lượng khác (web, video, ứng dụng) đi thẳng ra Internet, không
-qua app. Vì vậy app không thể đọc nội dung bạn truy cập — nó chỉ thấy tên miền, và chỉ
+qua app. Vì vậy app không thể đọc nội dung bạn truy cập, nó chỉ thấy tên miền, và chỉ
 khi thiết bị đang hỏi DNS.
 
 Đây là lý do app cần quyền `VpnService` / Network Extension mà **không** phải là VPN
@@ -52,26 +63,26 @@ thương mại: không có máy chủ nào, không có gì được gửi đi.
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  UI  (app/, components/)                                    │
-│  expo-router · NativeWind · gluestack-style primitives      │
+│  expo-router, NativeWind, gluestack-style primitives        │
 └───────────────────────────┬─────────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────────┐
 │  STATE  (stores/)                                           │
 │  Zustand + persist → MMKV (fallback in-memory)              │
-│  useDomainStore · useSettingsStore · useVpnStore            │
+│  useDomainStore, useSettingsStore, useVpnStore              │
 └───────────────────────────┬─────────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────────┐
 │  LOGIC DÙNG CHUNG  (lib/)                                   │
 │  normalize.ts   ← nguồn sự thật của việc chuẩn hoá domain   │
 │  matcher.ts     ← thuật toán so khớp hậu tố (suffix-walk)   │
-│  stateMachine.ts · schema/ · sync/ · query/                 │
+│  stateMachine.ts, schema/, sync/, query/                   │
 └───────────────────────────┬─────────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────────┐
 │  BRIDGE  (modules/domain-blocker/src/)                      │
-│  types.ts · index.ts (DomainBlockerClient) · Mock           │
-│  ── hợp đồng chuỗi: 16 hàm · 2 event · 7 mã lỗi · 5 status  │
+│  types.ts, index.ts (DomainBlockerClient), Mock             │
+│  ── hợp đồng chuỗi: 16 hàm, 2 event, 7 mã lỗi, 5 status    │
 └──────────┬──────────────────────────────────┬───────────────┘
            │                                  │
 ┌──────────▼──────────────┐      ┌────────────▼───────────────┐
@@ -88,7 +99,7 @@ thương mại: không có máy chủ nào, không có gì được gửi đi.
 ### Ba bản sao của cùng một logic
 
 Chuẩn hoá domain và so khớp hậu tố tồn tại **ba lần**: TypeScript, Kotlin, Swift.
-Đây là điều đáng lẽ không nên có — nhưng đường nóng DNS chạy trong tiến trình native
+Đây là điều đáng lẽ không nên có, nhưng đường nóng DNS chạy trong tiến trình native
 và không thể gọi sang JS (mỗi gói tin là một vòng qua cầu nối, không khả thi về độ trễ).
 
 Cách kiểm soát rủi ro "ba bản sao lệch nhau":
@@ -162,8 +173,8 @@ domain-blocker/
 │   │   ├── DomainNormalizer.kt   #   bản sao #2
 │   │   ├── DomainMatcher.kt      #   bản sao #2
 │   │   ├── DomainBlockerModule.kt#   16 AsyncFunction + Events
-│   │   ├── BlocklistStore.kt · SettingsStore.kt · VpnStateRepository.kt
-│   │   ├── NotificationHelper.kt · BootReceiver.kt · Types.kt · VpnConstants.kt
+│   │   ├── BlocklistStore.kt, SettingsStore.kt, VpnStateRepository.kt
+│   │   ├── NotificationHelper.kt, BootReceiver.kt, Types.kt, VpnConstants.kt
 │   ├── ios/
 │   │   ├── shared/               #   dùng chung app ↔ extension
 │   │   │   ├── DomainNormalizer.swift  # bản sao #3
@@ -173,7 +184,7 @@ domain-blocker/
 │   │   ├── extension/            #   CHỈ extension target biên dịch
 │   │   │   ├── PacketTunnelProvider.swift  # NEPacketTunnelProvider
 │   │   │   ├── DnsProxyEngine.swift        # engine ~640 dòng
-│   │   │   ├── DnsMessage.swift · IpUdpPacket.swift
+│   │   │   ├── DnsMessage.swift, IpUdpPacket.swift
 │   │   ├── DomainBlockerModule.swift   # Expo Module (app target)
 │   │   ├── TunnelManager.swift         # NETunnelProviderManager
 │   │   └── AppGroupBlocklistStore.swift
@@ -224,12 +235,12 @@ npx expo prebuild --clean
 npm run android      # hoặc: npm run ios
 ```
 
-Lần đầu chạy trên máy mới, phải build native vì dự án dùng native module tự viết —
+Lần đầu chạy trên máy mới, phải build native vì dự án dùng native module tự viết,
 Expo Go không chạy được.
 
 ---
 
-## 6. Kiểm tra — lệnh quan trọng nhất
+## 6. Kiểm tra và các lệnh quan trọng
 
 ```bash
 npm run verify
