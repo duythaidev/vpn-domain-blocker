@@ -1,39 +1,41 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-/** Khung nền có viền — đơn vị bố cục cơ bản của app. */
-export function Card({
-  children,
-  className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+import { ElevationStack } from './ElevationStack';
+import { palette, radius, type } from '@/lib/design/tokens';
+
+/** Khung nền có bóng — đơn vị bố cục cơ bản của app. */
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <View className={`rounded-2xl border border-surface-border bg-surface-raised p-4 ${className}`}>
-      {children}
-    </View>
+    <ElevationStack level="card" rounded={radius.card} className={className} well>
+      <View style={{ padding: 18 }}>{children}</View>
+    </ElevationStack>
   );
 }
 
-/** Tiêu đề nhóm, chữ nhỏ in hoa — tạo nhịp phân cấp mà không cần font khác. */
-export function SectionTitle({
-  children,
-  className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <Text
-      className={`mb-2 text-xs font-semibold uppercase tracking-widest text-muted ${className}`}
-    >
+    <Text style={[type.micro, { color: palette.inkSoft, letterSpacing: 1.1, textTransform: 'uppercase' }]}>
       {children}
     </Text>
   );
 }
 
-/** Nhãn + giá trị xếp hai bên — dùng cho màn Diagnostics. */
+export function SectionTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <View className={className} style={{ marginBottom: 8 }}>
+      <SectionLabel>{children}</SectionLabel>
+    </View>
+  );
+}
+
+const TONE_COLOR = {
+  default: palette.ink,
+  ok: palette.ok,
+  warn: palette.warn,
+  danger: palette.danger,
+} as const;
+
 export function KeyValueRow({
   label,
   value,
@@ -43,31 +45,28 @@ export function KeyValueRow({
   value: string;
   tone?: 'default' | 'ok' | 'warn' | 'danger';
 }) {
-  const toneClass =
-    tone === 'ok'
-      ? 'text-ok'
-      : tone === 'warn'
-        ? 'text-yellow-400'
-        : tone === 'danger'
-          ? 'text-danger'
-          : 'text-white';
-
   return (
-    <View className="flex-row items-start justify-between gap-4 py-1.5">
-      <Text className="shrink-0 text-sm text-muted">{label}</Text>
-      <Text className={`flex-1 text-right text-sm font-medium ${toneClass}`}>{value}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, paddingVertical: 8 }}>
+      <Text style={[type.body, { color: palette.inkSoft, flexShrink: 0 }]}>{label}</Text>
+      <Text
+        numberOfLines={2}
+        style={[type.body, { flex: 1, textAlign: 'right', fontWeight: '600', color: TONE_COLOR[tone] }]}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
 
-/** Đường kẻ phân cách, có thể kèm nhãn ở giữa. */
 export function Divider({ label }: { label?: string }) {
-  if (!label) return <View className="my-3 h-px bg-surface-border" />;
+  if (!label) {
+    return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.hairline, marginVertical: 20, marginHorizontal: 24 }} />;
+  }
   return (
-    <View className="my-3 flex-row items-center gap-3">
-      <View className="h-px flex-1 bg-surface-border" />
-      <Text className="text-xs uppercase tracking-widest text-muted">{label}</Text>
-      <View className="h-px flex-1 bg-surface-border" />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 18 }}>
+      <View style={{ height: StyleSheet.hairlineWidth, flex: 1, backgroundColor: palette.hairline }} />
+      <SectionLabel>{label}</SectionLabel>
+      <View style={{ height: StyleSheet.hairlineWidth, flex: 1, backgroundColor: palette.hairline }} />
     </View>
   );
 }

@@ -1,47 +1,48 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode, type RefObject } from 'react';
 import { Text, TextInput, View, type TextInputProps } from 'react-native';
 
-/**
- * components/ui/Input.tsx — ô nhập liệu có nhãn + thông báo lỗi.
- *
- * Lưu ý accessibility: `accessibilityLabel` phải trỏ tới nhãn hiển thị,
- * còn lỗi được gắn qua `accessibilityHint` để trình đọc màn hình đọc được
- * mà không cần thêm vùng riêng.
- */
+import { ElevationWell } from './ElevationStack';
+import { palette, radius, type } from '@/lib/design/tokens';
 
 export interface InputProps extends TextInputProps {
   label?: string;
   error?: string | null;
-  /** Gợi ý hiển thị dưới ô nhập khi không có lỗi. */
   hint?: string;
-  /** Nội dung bên phải (ví dụ nút xoá). */
-  rightSlot?: React.ReactNode;
+  rightSlot?: ReactNode;
   containerClassName?: string;
+  inputRef?: RefObject<TextInput | null>;
 }
 
+/** Ô nhập nằm trong "hốc" lõm — cảm giác bấm vào vật thể thật. */
 export const Input = forwardRef<TextInput, InputProps>(function Input(
-  { label, error, hint, rightSlot, containerClassName = '', className = '', ...rest },
+  { label, error, hint, rightSlot, containerClassName = '', className = '', inputRef, ...rest },
   ref,
 ) {
   const hasError = Boolean(error);
 
   return (
     <View className={containerClassName}>
-      {label ? <Text className="mb-1.5 text-sm font-medium text-white">{label}</Text> : null}
+      {label ? <Text style={[type.headline, { color: palette.ink, marginBottom: 7 }]}>{label}</Text> : null}
 
-      <View
-        className={`flex-row items-center rounded-xl border bg-surface px-3 ${
-          hasError ? 'border-danger' : 'border-surface-border'
-        }`}
+      <ElevationWell
+        rounded={radius.sm}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+          paddingLeft: 13,
+          paddingRight: 5,
+          minHeight: 46,
+          borderColor: hasError ? palette.danger : undefined,
+        }}
       >
         <TextInput
-          ref={ref}
+          ref={inputRef ?? ref}
           accessibilityLabel={label ?? rest.placeholder}
           accessibilityHint={error ?? hint}
-          placeholderTextColor="#6B7280"
-          className={`flex-1 py-3 text-base text-white ${className}`}
-          // Tắt tự viết hoa và tự sửa: domain phải giữ nguyên như người dùng gõ,
-          // nếu không "Facebook.com" có thể thành "Facebook.com " hoặc bị sửa từ.
+          placeholderTextColor={palette.inkSoft}
+          className={className}
+          style={[type.body, { flex: 1, color: palette.ink, paddingVertical: 10 }]}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="off"
@@ -51,14 +52,14 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           {...rest}
         />
         {rightSlot}
-      </View>
+      </ElevationWell>
 
       {hasError ? (
-        <Text accessibilityRole="alert" className="mt-1.5 text-sm text-danger">
+        <Text accessibilityRole="alert" style={[type.caption, { color: palette.danger, marginTop: 6 }]}>
           {error}
         </Text>
       ) : hint ? (
-        <Text className="mt-1.5 text-xs text-muted">{hint}</Text>
+        <Text style={[type.caption, { color: palette.inkSoft, marginTop: 6 }]}>{hint}</Text>
       ) : null}
     </View>
   );

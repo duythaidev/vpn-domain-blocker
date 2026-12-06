@@ -1,60 +1,41 @@
-import { Text } from 'react-native';
 import { Tabs } from 'expo-router';
 
-import { VpnStatusPill } from '@/components/VpnToggleButton';
+import { FloatingTabBar } from '@/components/ui/FloatingTabBar';
+import { palette, type } from '@/lib/design/tokens';
 
 /**
- * app/(tabs)/_layout.tsx — thanh điều hướng dưới.
+ * app/(tabs)/_layout.tsx — thanh điều hướng nổi.
  *
- * 3 tab thay vì 2 như kế hoạch ban đầu: thêm "Chẩn đoán".
- * Lý do: với app VPN, khi việc chặn không hoạt động thì người dùng (và cả lập trình viên)
- * cần thấy ngay quyền đã cấp chưa, native có đang chạy không, blocklist đã đồng bộ chưa.
- * Giấu nó trong Settings sẽ khiến việc gỡ lỗi chậm hơn nhiều.
- *
- * Icon: dùng emoji để không phải thêm thư viện icon (đánh đổi: trông kém "native" hơn
- * so với bộ icon vector; có thể thay bằng @expo/vector-icons ở v2).
+ * Hai tab thật: Chặn / Hoạt động. Orb giữa điều khiển VPN.
+ * Cài đặt và Chẩn đoán vẫn là màn hình thật nhưng mở từ MenuSheet, không chiếm tab.
  */
-
-function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
-  return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.5 }}>{emoji}</Text>;
-}
-
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar state={props.state} navigation={props.navigation} />}
       screenOptions={{
-        headerStyle: { backgroundColor: '#0F1115' },
-        headerTintColor: '#FFFFFF',
-        tabBarStyle: {
-          backgroundColor: '#171A21',
-          borderTopColor: '#252A34',
-        },
-        tabBarActiveTintColor: '#3B82F6',
-        tabBarInactiveTintColor: '#8B93A7',
-        sceneStyle: { backgroundColor: '#0F1115' },
+        headerStyle: { backgroundColor: palette.surface },
+        headerTintColor: palette.ink,
+        headerTitleStyle: type.headline,
+        headerShadowVisible: false,
+        sceneStyle: { backgroundColor: palette.canvasTop },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{
-          title: 'Chặn',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🛡️" focused={focused} />,
-          headerRight: () => <VpnStatusPill />,
-        }}
+        options={{ title: 'Domain Blocker', headerShown: false }}
       />
       <Tabs.Screen
-        name="diagnostics"
-        options={{
-          title: 'Chẩn đoán',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🩺" focused={focused} />,
-        }}
+        name="activity"
+        options={{ title: 'Hoạt động', headerShown: false }}
       />
       <Tabs.Screen
         name="settings"
-        options={{
-          title: 'Cài đặt',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="⚙️" focused={focused} />,
-        }}
+        options={{ title: 'Cài đặt', href: null }}
+      />
+      <Tabs.Screen
+        name="diagnostics"
+        options={{ title: 'Chẩn đoán', href: null }}
       />
     </Tabs>
   );

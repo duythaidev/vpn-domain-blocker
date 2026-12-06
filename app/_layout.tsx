@@ -5,8 +5,18 @@ import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as SystemUI from 'expo-system-ui';
+import * as Haptics from 'expo-haptics';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 
 import { queryClient } from '@/lib/query/client';
+import { palette } from '@/lib/design/tokens';
 import { startBlocklistSync, type SyncHandle } from '@/lib/sync';
 import { useVpnStore } from '@/stores/useVpnStore';
 
@@ -14,34 +24,40 @@ import '../global.css';
 
 /**
  * app/_layout.tsx — gốc của app.
- *
- * TRÁCH NHIỆM (và giới hạn của nó):
- *  1. Bọc các Provider toàn cục (SafeArea, Gesture, Query).
- *  2. Chạy các tác vụ khởi động đúng MỘT lần: đăng ký listener native,
- *     reconcile trạng thái, bật đồng bộ blocklist.
- *  3. Đồng bộ lại khi app quay lại foreground — vì trong lúc ở background,
- *     hệ điều hành có thể đã kill VPN service mà JS không hề biết.
- *
- * KHÔNG đặt logic nghiệp vụ ở đây. Layout chỉ lo vòng đời.
+ * Vòng đời native giữ nguyên; chỉ đổi "vỏ": font Inter, nền sáng, chrome trắng.
  */
-
 export default function RootLayout() {
   const syncHandleRef = useRef<SyncHandle | null>(null);
 
-  useEffect(() => {
-    // Khởi tạo store: đăng ký listener + hỏi native trạng thái thật.
-    void useVpnStore.getState().init();
+  const [fontsLoaded] = useFonts({
+    Inter: Inter_400Regular,
+    'Inter Medium': Inter_500Medium,
+    'Inter SemiBold': Inter_600SemiBold,
+    'Inter Bold': Inter_700Bold,
+  });
 
-    // Bắt đầu đồng bộ JS -> native (debounce bên trong).
+  const status = useVpnStore((s) => s.machine.status);
+  const previousStatus = useRef(status);
+
+  useEffect(() => {
+    const before = previousStatus.current;
+    previousStatus.current = status;
+    // Chỉ báo khi tunnel VỪA xong (starting -> running), không báo lúc reconcile lúc mở app.
+    if (before === 'starting' && status === 'running') {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  }, [status]);
+
+  useEffect(() => {
+    void useVpnStore.getState().init();
+    void SystemUI.setBackgroundColorAsync(palette.canvasTop);
+
     syncHandleRef.current = startBlocklistSync();
 
     const handleAppStateChange = (next: AppStateStatus): void => {
       if (next === 'active') {
-        // Quay lại app: hỏi lại native thay vì tin vào state cũ.
         void useVpnStore.getState().refreshStatus();
       } else if (next === 'background') {
-        // Sắp bị đẩy xuống nền: đẩy nốt thay đổi đang chờ, tránh mất dữ liệu
-        // nếu tiến trình bị kill ngay sau đó.
         void syncHandleRef.current?.flush();
       }
     };
@@ -55,16 +71,21 @@ export default function RootLayout() {
     };
   }, []);
 
+  // Không render cây gốc cho tới khi font xong: nếu không, lần mở đầu tiên
+  // chữ sẽ nhảy từ fallback sang Inter ngay trước mắt người dùng.
+  if (!fontsLoaded) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Stack
             screenOptions={{
-              headerStyle: { backgroundColor: '#0F1115' },
-              headerTintColor: '#FFFFFF',
-              contentStyle: { backgroundColor: '#0F1115' },
+              headerStyle: { backgroundColor: '#FFFFFF' },
+              headerTintColor: palette.ink,
+              headerShadowVisible: false,
+              contentStyle: { backgroundColor: palette.canvasTop },
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

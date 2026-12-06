@@ -1,26 +1,22 @@
 import { useState } from 'react';
-import { Alert, Linking, Platform, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Server, Settings2, ShieldCheck } from 'lucide-react-native';
 
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, Divider, SectionTitle } from '@/components/ui/Card';
+import { Card, Divider, KeyValueRow, SectionTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { ElevationWell } from '@/components/ui/ElevationStack';
 import { RadioGroup, SwitchRow } from '@/components/ui/SwitchRow';
-import { isValidIpv4, useSettingsStore } from '@/stores/useSettingsStore';
-import { useDomainStore } from '@/stores/useDomainStore';
-import { useVpnStore } from '@/stores/useVpnStore';
+import { palette, radius, type, withAlpha } from '@/lib/design/tokens';
 import { wipeLocalData } from '@/lib/storage/mmkv';
 import { getDomainBlocker } from '@/modules/domain-blocker/src';
 import type { BlockResponseMode } from '@/modules/domain-blocker/src/types';
+import { useDomainStore } from '@/stores/useDomainStore';
+import { useSettingsStore, isValidIpv4 } from '@/stores/useSettingsStore';
+import { useVpnStore } from '@/stores/useVpnStore';
 
-/**
- * app/(tabs)/settings.tsx — cài đặt.
- *
- * NGUYÊN TẮC: mọi thay đổi ở đây KHÔNG gọi native trực tiếp. Store đổi -> subscriber
- * trong `lib/sync` gộp và đẩy xuống native. Nhờ vậy kéo thanh trượt liên tục
- * không tạo ra hàng chục lệnh native.
- */
-
+/** Màn hình cài đặt — logic không đổi, bề mặt được làm lại hoàn toàn. */
 export default function SettingsScreen() {
   const settings = useSettingsStore();
   const domains = useDomainStore((s) => s.domains);
@@ -63,28 +59,24 @@ export default function SettingsScreen() {
   };
 
   const confirmWipe = (): void => {
-    Alert.alert(
-      'Xoá toàn bộ dữ liệu cục bộ',
-      'Xoá danh sách chặn và mọi cài đặt. Không thể hoàn tác.',
-      [
-        { text: 'Huỷ', style: 'cancel' },
-        {
-          text: 'Xoá tất cả',
-          style: 'destructive',
-          onPress: () => {
-            wipeLocalData();
-            clearAll();
-            settings.resetToDefaults();
-          },
+    Alert.alert('Xoá toàn bộ dữ liệu cục bộ', 'Xoá danh sách chặn và mọi cài đặt. Không thể hoàn tác.', [
+      { text: 'Huỷ', style: 'cancel' },
+      {
+        text: 'Xoá tất cả',
+        style: 'destructive',
+        onPress: () => {
+          wipeLocalData();
+          clearAll();
+          settings.resetToDefaults();
         },
-      ],
-    );
+      },
+    ]);
   };
 
   const openSystemVpnSettings = (): void => {
     const url = Platform.OS === 'android' ? 'android.settings.VPN_SETTINGS' : 'app-settings:';
     void Linking.openURL(url).catch(() => {
-      Alert.alert('Không mở được', 'Hãy vào Cài đặt của hệ thống để kiểm tra quyền VPN.');
+      Alert.alert('Không mở được', 'Hãy vào Cài đặt hệ thống để kiểm tra quyền VPN.');
     });
   };
 
@@ -99,161 +91,122 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-surface" contentContainerClassName="px-4 pb-12 pt-4">
-      {/* ---------------------------------------------------------- cách chặn */}
-      <SectionTitle>Cách chặn</SectionTitle>
-      <Card>
-        <RadioGroup<BlockResponseMode>
-          value={settings.blockResponseMode}
-          onChange={settings.setBlockResponseMode}
-          options={[
-            {
-              value: 'sinkhole',
-              label: 'Trả về địa chỉ rỗng (khuyến nghị)',
-              description:
-                'DNS trả A = 0.0.0.0. Trình duyệt báo lỗi kết nối ngay lập tức, dễ nhận biết.',
-            },
-            {
-              value: 'nxdomain',
-              label: 'Trả về NXDOMAIN',
-              description:
-                'Giống như domain không tồn tại. Sạch hơn về mặt DNS nhưng một số hệ thống cache lâu.',
-            },
-          ]}
-        />
-      </Card>
-
-      <Divider label="DNS thượng nguồn" />
-
-      {/* ------------------------------------------------------------ DNS */}
-      <Card>
-        <Text className="mb-2 text-sm text-muted">
-          Truy vấn không bị chặn sẽ được chuyển tiếp tới các DNS này. Đổi sang DNS nội bộ
-          của mạng nếu bạn dùng mạng công ty.
-        </Text>
-
-        <View className="mb-3 flex-row flex-wrap gap-2">
-          {settings.upstreamDns.map((dns) => (
-            <View
-              key={dns}
-              className="flex-row items-center gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2"
-            >
-              <Text className="text-sm text-white">{dns}</Text>
-              <Text
-                accessibilityRole="button"
-                accessibilityLabel={`Xoá DNS ${dns}`}
-                onPress={() =>
-                  settings.setUpstreamDns(settings.upstreamDns.filter((d) => d !== dns))
-                }
-                className="text-sm font-bold text-danger"
-              >
-                ×
-              </Text>
-            </View>
-          ))}
+    <View style={{ flex: 1, backgroundColor: palette.canvasBottom }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 132, paddingTop: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+          <View style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(palette.blue, 0.12) }}>
+            <Settings2 size={22} strokeWidth={1.7} color={palette.blue} />
+          </View>
+          <View>
+            <Text style={[type.caption, { color: palette.inkSoft }]}>Điều chỉnh cách bảo vệ</Text>
+            <Text style={[type.title, { color: palette.ink }]}>Cài đặt</Text>
+          </View>
         </View>
 
-        <Input
-          placeholder="1.1.1.1"
-          value={dnsDraft}
-          onChangeText={(text) => {
-            setDnsDraft(text);
-            if (dnsError) setDnsError(null);
-          }}
-          onSubmitEditing={addDns}
-          error={dnsError}
-          keyboardType="numbers-and-punctuation"
-          rightSlot={<Button label="Thêm" size="sm" onPress={addDns} />}
-        />
-      </Card>
-
-      <Divider label="Hệ thống" />
-
-      {/* ------------------------------------------------------- hệ thống */}
-      <Card>
-        <SwitchRow
-          label="Tự bật lại sau khi khởi động máy"
-          description="Cần quyền RECEIVE_BOOT_COMPLETED. Chỉ hoạt động khi VPN đang bật lúc tắt máy."
-          value={settings.autoStartOnBoot}
-          onValueChange={settings.setAutoStartOnBoot}
-          disabled={Platform.OS !== 'android'}
-        />
-
-        <Divider />
-
-        <SwitchRow
-          label="Lưu log domain đã chặn"
-          description="Tắt để tăng riêng tư: ứng dụng sẽ không giữ lại lịch sử domain bạn truy cập."
-          value={settings.logBlockedEvents}
-          onValueChange={settings.setLogBlockedEvents}
-        />
-
-        <Divider />
-
-        <View className="gap-2">
-          <Button
-            label="Mở cài đặt VPN của hệ thống"
-            variant="secondary"
-            onPress={openSystemVpnSettings}
+        <SectionTitle>Cách chặn</SectionTitle>
+        <Card>
+          <RadioGroup<BlockResponseMode>
+            value={settings.blockResponseMode}
+            onChange={settings.setBlockResponseMode}
+            options={[
+              {
+                value: 'sinkhole',
+                label: 'Trả về địa chỉ rỗng (khuyến nghị)',
+                description: 'DNS trả A = 0.0.0.0. Trình duyệt báo lỗi ngay lập tức, dễ nhận biết.',
+              },
+              {
+                value: 'nxdomain',
+                label: 'Trả về NXDOMAIN',
+                description: 'Giống như domain không tồn tại. Sạch hơn nhưng một số hệ thống cache lâu.',
+              },
+            ]}
           />
-          {Platform.OS === 'android' ? (
-            <Button
-              label="Xin miễn tối ưu pin"
-              variant="secondary"
-              onPress={() => {
-                void requestBatteryExemption();
-              }}
-            />
-          ) : null}
-        </View>
-      </Card>
+        </Card>
 
-      <Divider label="Dữ liệu" />
+        <Divider label="DNS thượng nguồn" />
+        <Card>
+          <Text style={[type.body, { color: palette.inkSoft, marginBottom: 12 }]}>
+            Truy vấn không bị chặn sẽ chuyển tiếp tới các DNS này. Đổi sang DNS nội bộ nếu bạn dùng mạng công ty.
+          </Text>
 
-      {/* ---------------------------------------------------------- dữ liệu */}
-      <Card>
-        <View className="gap-2">
-          <Button
-            label={`Xoá danh sách chặn (${domains.length})`}
-            variant="danger"
-            onPress={confirmClearDomains}
-            disabled={domains.length === 0}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            {settings.upstreamDns.map((dns) => (
+              <ElevationWell key={dns} rounded={radius.sm} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingVertical: 8 }}>
+                <Server size={14} strokeWidth={1.8} color={palette.blue} />
+                <Text style={[type.body, { color: palette.ink }]}>{dns}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Xoá DNS ${dns}`}
+                  onPress={() => settings.setUpstreamDns(settings.upstreamDns.filter((d) => d !== dns))}
+                  hitSlop={8}
+                >
+                  <Text style={[type.headline, { color: palette.danger }]}>×</Text>
+                </Pressable>
+              </ElevationWell>
+            ))}
+          </View>
+
+          <Input
+            placeholder="1.1.1.1"
+            value={dnsDraft}
+            onChangeText={(text) => { setDnsDraft(text); if (dnsError) setDnsError(null); }}
+            onSubmitEditing={addDns}
+            error={dnsError}
+            keyboardType="numbers-and-punctuation"
+            rightSlot={<Button label="Thêm" size="sm" onPress={addDns} />}
           />
-          <Button
-            label="Đặt lại bộ đếm chặn"
-            variant="secondary"
-            onPress={() => {
-              void resetBlockedCount();
-            }}
+        </Card>
+
+        <Divider label="Hệ thống" />
+        <Card>
+          <SwitchRow
+            label="Tự bật lại sau khi khởi động máy"
+            description="Cần RECEIVE_BOOT_COMPLETED. Chỉ hoạt động khi VPN đang bật lúc tắt máy."
+            value={settings.autoStartOnBoot}
+            onValueChange={settings.setAutoStartOnBoot}
+            disabled={Platform.OS !== 'android'}
           />
-          <Button label="Xoá toàn bộ dữ liệu cục bộ" variant="danger" onPress={confirmWipe} />
-        </View>
-      </Card>
+          <Divider />
+          <SwitchRow
+            label="Lưu log domain đã chặn"
+            description="Tắt để tăng riêng tư: app sẽ không giữ lịch sử domain bạn truy cập."
+            value={settings.logBlockedEvents}
+            onValueChange={settings.setLogBlockedEvents}
+          />
+          <Divider />
+          <View style={{ gap: 8 }}>
+            <Button label="Mở cài đặt VPN hệ thống" variant="secondary" onPress={openSystemVpnSettings} />
+            {Platform.OS === 'android' ? (
+              <Button label="Xin miễn tối ưu pin" variant="secondary" onPress={() => { void requestBatteryExemption(); }} />
+            ) : null}
+          </View>
+        </Card>
 
-      <Divider label="Về ứng dụng" />
+        <Divider label="Dữ liệu" />
+        <Card>
+          <View style={{ gap: 8 }}>
+            <Button label={`Xoá danh sách chặn (${domains.length})`} variant="danger" onPress={confirmClearDomains} disabled={domains.length === 0} />
+            <Button label="Đặt lại bộ đếm chặn" variant="secondary" onPress={() => { void resetBlockedCount(); }} />
+            <Button label="Xoá toàn bộ dữ liệu cục bộ" variant="danger" onPress={confirmWipe} />
+          </View>
+        </Card>
 
-      <Card>
-        <View className="flex-row items-center justify-between">
-          <Text className="text-sm text-muted">Phiên bản</Text>
-          <Text className="text-sm text-white">1.0.0</Text>
-        </View>
-        <View className="mt-2 flex-row items-center justify-between">
-          <Text className="text-sm text-muted">Chế độ</Text>
-          {isMock ? (
-            <Badge label="Mô phỏng" tone="warn" />
-          ) : (
-            <Badge label="Native" tone="ok" />
-          )}
-        </View>
-        <View className="mt-2 flex-row items-center justify-between">
-          <Text className="text-sm text-muted">Trạng thái VPN</Text>
-          <Text className="text-sm text-white">{status}</Text>
-        </View>
-        <Text className="mt-4 text-xs text-muted">
-          Ứng dụng chạy VPN cục bộ (local VPN) để lọc DNS. Dữ liệu không rời khỏi thiết bị
-          và không có máy chủ nào ở giữa.
-        </Text>
-      </Card>
-    </ScrollView>
+        <Divider label="Về ứng dụng" />
+        <Card>
+          <KeyValueRow label="Phiên bản" value="1.0.0" />
+          <KeyValueRow label="Chế độ" value={isMock ? 'Mô phỏng' : 'Native'} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 }}>
+            <Text style={[type.body, { color: palette.inkSoft }]}>Trạng thái VPN</Text>
+            <Badge label={status} tone={status === 'running' ? 'ok' : 'neutral'} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 12 }}>
+            <ShieldCheck size={16} strokeWidth={1.8} color={palette.ok} />
+            <Text style={[type.caption, { color: palette.inkSoft, flex: 1 }]}>
+              VPN cục bộ lọc DNS. Dữ liệu không rời khỏi thiết bị và không có máy chủ nào ở giữa.
+            </Text>
+          </View>
+        </Card>
+      </ScrollView>
+    </View>
   );
 }

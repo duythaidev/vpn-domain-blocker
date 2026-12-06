@@ -1,38 +1,18 @@
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-/**
- * components/ui/Badge.tsx — nhãn trạng thái nhỏ.
- *
- * `tone` ánh xạ tới màu ngữ nghĩa, không phải màu cụ thể, để đổi theme
- * chỉ cần sửa tailwind.config.js.
- */
+import { palette, type } from '@/lib/design/tokens';
+
 export type BadgeTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info';
 
-const TONE_CLASS: Record<BadgeTone, string> = {
-  neutral: 'bg-surface-border',
-  ok: 'bg-ok-soft',
-  warn: 'bg-yellow-900',
-  danger: 'bg-danger-soft',
-  info: 'bg-accent-soft',
-};
+const TONE = {
+  neutral: { bg: palette.surfaceWell, fg: palette.inkSoft, dot: palette.inkFaint },
+  ok: { bg: palette.okPale, fg: palette.ok, dot: palette.ok },
+  warn: { bg: palette.warnPale, fg: palette.warn, dot: palette.warn },
+  danger: { bg: palette.dangerPale, fg: palette.danger, dot: palette.danger },
+  info: { bg: palette.bluePale, fg: palette.blue, dot: palette.blue },
+} as const;
 
-const TONE_TEXT_CLASS: Record<BadgeTone, string> = {
-  neutral: 'text-muted',
-  ok: 'text-ok',
-  warn: 'text-yellow-300',
-  danger: 'text-red-300',
-  info: 'text-blue-200',
-};
-
-/** Chấm tròn nhỏ — dùng kèm badge để tăng khả năng nhận biết trạng thái. */
-const TONE_DOT_CLASS: Record<BadgeTone, string> = {
-  neutral: 'bg-muted',
-  ok: 'bg-ok',
-  warn: 'bg-yellow-400',
-  danger: 'bg-danger',
-  info: 'bg-accent',
-};
-
+/** Nhãn trạng thái dạng viên thuốc lõm nhẹ — dùng khắp các màn hình. */
 export function Badge({
   label,
   tone = 'neutral',
@@ -44,12 +24,25 @@ export function Badge({
   withDot?: boolean;
   className?: string;
 }) {
+  const c = TONE[tone];
   return (
     <View
-      className={`flex-row items-center gap-1.5 self-start rounded-full px-2.5 py-1 ${TONE_CLASS[tone]} ${className}`}
+      className={className}
+      style={{
+        alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        backgroundColor: c.bg,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: 'rgba(255,255,255,0.8)',
+      }}
     >
-      {withDot ? <View className={`h-1.5 w-1.5 rounded-full ${TONE_DOT_CLASS[tone]}`} /> : null}
-      <Text className={`text-xs font-semibold ${TONE_TEXT_CLASS[tone]}`}>{label}</Text>
+      {withDot ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.dot }} /> : null}
+      <Text style={[type.micro, { color: c.fg, letterSpacing: 0.2 }]}>{label}</Text>
     </View>
   );
 }

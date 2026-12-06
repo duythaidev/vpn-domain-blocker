@@ -1,7 +1,10 @@
 /**
  * Tailwind config cho NativeWind v4.
- * `content` phải trỏ tới mọi file chứa className, nếu thiếu thì class sẽ bị purge
- * và giao diện mất style (lỗi rất hay gặp khi thêm thư mục mới).
+ * `content` phải trỏ tới mọi file chứa className, nếu thiếu thì class sẽ bị purge.
+ *
+ * Bảng màu "Tide": nền lavender sáng, chữ xanh đậm, nhấn xanh ocean.
+ * Bóng/kính do components/ui/Physical.tsx + lib/design/tokens.ts đảm nhiệm;
+ * Tailwind giữ token màu và bố cục cơ bản.
  */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -16,25 +19,34 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Bảng màu tối giản cho app: nền tối, nhấn xanh/đỏ.
+        canvas: '#F3F1F8',
+        ink: '#1C1833',
+        'ink-soft': '#6C6689',
         surface: {
-          DEFAULT: '#0F1115',
-          raised: '#171A21',
-          border: '#252A34',
+          DEFAULT: '#F3F1F8',
+          raised: '#FFFFFF',
+          soft: '#F7F6FB',
+          well: '#EDEAF5',
+          border: '#E6E2F0',
         },
         accent: {
-          DEFAULT: '#3B82F6',
-          soft: '#1D4ED8',
+          DEFAULT: '#2F5BE8',
+          soft: '#DEE7FF',
+          deep: '#17265F',
         },
         danger: {
-          DEFAULT: '#EF4444',
-          soft: '#7F1D1D',
+          DEFAULT: '#E0526B',
+          soft: '#FBE4E9',
         },
         ok: {
-          DEFAULT: '#22C55E',
-          soft: '#14532D',
+          DEFAULT: '#0F9E8B',
+          soft: '#DCF4EF',
         },
-        muted: '#8B93A7',
+        warn: {
+          DEFAULT: '#D98A18',
+          soft: '#FCEFD8',
+        },
+        muted: '#6C6689',
       },
     },
   },

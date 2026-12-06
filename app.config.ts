@@ -37,7 +37,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     version: '1.0.0',
     orientation: 'portrait',
     scheme: 'domainblocker',
-    userInterfaceStyle: 'dark',
+    userInterfaceStyle: 'light',
     icon: './assets/icon.png',
 
     assetBundlePatterns: ['**/*'],
@@ -90,6 +90,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
     plugins: [
       'expo-router',
+      'expo-font',
       [
         'expo-build-properties',
         {
